@@ -3,7 +3,7 @@
   <img src="https://raw.githubusercontent.com/NanoHtz/Assets/main/pipex/banner.svg" alt="Pipex banner">
 </p>
 
-<p align="center"><i>🧵 Pipex — Replica del pipeline de shell <code>&lt; infile cmd1 | cmd2 &gt; outfile</code> usando <b>pipe</b>/<b>fork</b>/<b>dup2</b>/<b>execve</b>.
+<p align="center"><i>🧵 Pipex — Replica del pipeline de shell <code>&lt; infile cmd1 | cmd2 &gt; outfile</code> usando <b>pipe</b>/<b>fork</b>/<b>dup2</b>/<b>execve</b>.</i></p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/NanoHtz/Assets/main/100.png" alt="pipex nota" height="120">
@@ -14,6 +14,7 @@
 - [¿Para qué?](#para-que)
 - [Explicación](#explicacion)
 - [Compilación](#compilacion)
+- [Pruebas](#pruebas)
 
 ---
 <a id="resumen"></a>
@@ -26,13 +27,15 @@
 Se realiza la **resolución de rutas** con `PATH`, la **creación de procesos** con `fork`, la **conexión** entre procesos con `pipe`, el **redireccionamiento** con `dup2` y la **ejecución** con `execve`, controlando errores y cerrando correctamente los descriptores.
 
 > Este proyecto sigue la **Norma oficial de 42** para estilo en C (Norminette).
-> En todos los proyectos de 42, el uso de la gran mayoria de bibliotecas esta prohibido, siendo nuestro propio desarrollo libft el sustituto de las funciones básicas. 
-> - Código legible.  
-> - Funciones pequeñas (<25 líneas),
-> - 4 parámetros por función,
+> En todos los proyectos de 42, el uso de la gran mayoría de bibliotecas está prohibido, siendo nuestro propio desarrollo libft el sustituto de las funciones básicas.
+> - Código legible.
+> - Funciones pequeñas (<25 líneas).
+> - 4 parámetros por función.
 > - Nombres claros en `snake_case` y en inglés.
 > - 1 responsabilidad por función.
->  - Variables declaradas al inicio del bloque(maximo 4 por función). 
+> - Variables declaradas al inicio del bloque (máximo 5 por función).
+
+---
 
 <a id="para-que"></a>
 ## 🧩 ¿Para qué?
@@ -47,11 +50,12 @@ Se realiza la **resolución de rutas** con `PATH`, la **creación de procesos** 
 ---
 
 <a id="explicacion"></a>
+<details>
   <summary><h3>📝 Explicación</h3></summary>
 
 ### 🔌 Tuberías y duplicación de FDs
 - `pipe(fd)` crea dos extremos: `fd[0]` (lectura) y `fd[1]` (escritura).
-- `dup2(old, new)` redirige `new` hacia `old`. Tras duplicar, puedes **cerrar** el original.
+- `dup2(old, new)` hace que `new` apunte al mismo fichero que `old`. Tras duplicar, puedes **cerrar** el original.
 - Cada proceso debe **cerrar** todos los FDs que **no usa** para evitar bloqueos (lectores que nunca ven EOF).
 
 ### 🧭 Flujo
@@ -77,11 +81,14 @@ Equivalente a: `< infile cmd1 | cmd2 > outfile`
 
 5) **Padre**
    - Cierra **todos** los FDs (`infile`, `outfile`, `p[0]`, `p[1]`)
-   - `waitpid` a los hijos y propaga un código de salida coherente (p. ej. el del último comando)
-   -
+   - `waitpid` a los hijos y propaga un código de salida coherente (el del último comando)
+
+</details>
+
+---
 
 <a id="compilacion"></a>
-## 🛠️ Compilación
+## 🛠️ Descarga y Compilación
 ⬇️ Descarga
 
 ```bash
@@ -89,15 +96,19 @@ git clone https://github.com/NanoHtz/Pipex.git
 ```
 🏗️ Makefile
 ```bash
-make          # produce ./pipex  (mandatory)
+make          # produce ./pipex
 make clean    # borra objetos
 make fclean   # borra objetos y binarios
 make re       # limpia y recompila
 ```
-🏗️ Pruebas
-<br>
- recomiendo el uso del siguiente tester: 
- </br>
- ```bash
- https://github.com/michmos/42_pipex_tester
+▶️ Uso
+```bash
+./pipex infile "ls -l" "wc -l" outfile
+# equivale a: < infile ls -l | wc -l > outfile
 ```
+
+<a id="pruebas"></a>
+## 🧪 Pruebas
+Recomiendo el uso del siguiente tester:
+<br>
+https://github.com/michmos/42_pipex_tester
